@@ -1,0 +1,14 @@
+# A Paper server behind a Velocity proxy. Run: dockup --config examples/minecraft.yml
+project: survival
+timezone: Europe/Sofia
+services:
+  paper:
+    version: "1.21.4"
+    memory: 4G
+    motd: "Survival SMP"
+    online_mode: false     # Velocity does the authentication
+    rcon_password: ""      # empty = generate
+    ports:
+      game: 25566          # Velocity listens on 25577 and forwards here
+  velocity:
+    memory: 512M

@@ -1,0 +1,12 @@
+# A Node.js app with Postgres and Redis, behind Nginx Proxy Manager.
+project: shop
+domain: shop.example.com
+services:
+  node:
+    app_dir: ./app
+    start: node server.js
+  postgres:
+    user: shop
+    database: shop
+  redis: {}
+  npm: {}

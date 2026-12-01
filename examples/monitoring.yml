@@ -1,0 +1,6 @@
+# Uptime Kuma and Portainer.
+project: ops
+services:
+  uptime-kuma:
+    port: 3001
+  portainer: {}
