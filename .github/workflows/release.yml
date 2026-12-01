@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -e ".[dev]" build
+      - run: pytest -q
+      - run: python -m build
+      - name: Smoke test the wheel with pipx
+        run: |
+          pipx install dist/*.whl
+          dockup --version
+          dockup list
+      - name: Extract changelog section
+        run: awk -v h="## [${GITHUB_REF_NAME#v}]" 'index($0,h)==1{f=1;next} /^## /{f=0} f' CHANGELOG.md > notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
+          files: dist/*

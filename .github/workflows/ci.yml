@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ['3.10', '3.11', '3.12', '3.13']
+        include:
+          - os: windows-latest
+            python: '3.13'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+
+  compose:
+    name: Generated files pass docker compose config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install .
+      - name: Validate every example
+        run: |
+          for f in examples/*.yml; do
+            name=$(basename "$f" .yml)
+            dockup --config "$f" --output "out/$name" --no-start --skip-port-check
+            (cd "out/$name" && docker compose config -q)
+            echo "$name OK"
+          done
+      - name: Start a Postgres + Redis stack and wait for healthy containers
+        run: |
+          printf 'project: ci\nservices:\n  postgres: {port: 55432}\n  redis: {port: 56379}\n' > live.yml
+          dockup --config live.yml --output live
+          for _ in $(seq 1 30); do
+            states=$(cd live && docker compose ps --format '{{.Health}}' | sort -u | tr '\n' ' ')
+            [ "$states" = "healthy " ] && break
+            sleep 2
+          done
+          (cd live && docker compose ps)
+          [ "$states" = "healthy " ]
+          (cd live && docker compose down -v)
