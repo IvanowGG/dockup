@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dockup"
+version = "1.0.0"
+description = "Interactive wizard that writes docker-compose.yml + .env for common self-hosted services and starts them."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Ivailo Ivanov" }]
+requires-python = ">=3.10"
+keywords = ["docker", "docker-compose", "self-hosted", "minecraft", "wizard", "cli"]
+classifiers = [
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Installation/Setup",
+]
+dependencies = ["rich>=13", "PyYAML>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+dockup = "dockup.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/IvanowGG/dockup"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dockup"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101", "S311"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S104"]
