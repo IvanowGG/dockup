@@ -88,7 +88,7 @@ def test_config_errors(tmp_path):
     bad = tmp_path / "bad.yml"
     bad.write_text("project: [unclosed")
     assert cli.main(["--config", str(bad)], console=con) == 2
-    assert "not valid YAML" in buf.getvalue()
+    assert "not valid YAML" in " ".join(buf.getvalue().split())  # long temp paths wrap the line
 
 
 def test_list_command():
